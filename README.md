@@ -71,14 +71,14 @@ To ensure model auditability, we used SHAP (SHapley Additive exPlanations).
 The most influential features are revolving credit utilization (`revolving_utilization`), historical past-due counts (`total_past_due`), and age (`age`).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/gabarosky/credit_scoring/main/assets/summary_plot.png" alt="SHAP Summary" width="800">
+  <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/summary_plot.png" alt="SHAP Summary" width="800">
 </p>
 
 **Local Explainability (Waterfall):**
 The model explains why a specific applicant was approved or declined, showing each feature's exact contribution to the final score.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/gabarosky/credit_scoring/main/assets/shap_waterfall_3.png" alt="SHAP Waterfall" width="800">
+  <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/shap_waterfall_3.png" alt="SHAP Waterfall" width="800">
 </p>
 
 ## 6. Repository Structure
