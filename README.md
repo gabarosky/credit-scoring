@@ -9,7 +9,7 @@ The goal of this project is to build a decision engine that not only predicts ri
 The project addresses the problem across three pillars:
 1. **Origination policy:** Expected Loss simulation (`EL = PD × LGD × EAD`) and approval threshold definition.
 2. **Explainability and auditing:** Analyzing model decisions with SHAP.
-3. **Deployment (MLOps):** Artifact serialization and environment setup for business applications. *(Note: The Streamlit app and Power BI dashboard are currently in development. See Section 8).*
+3. **Deployment (MLOps):** Artifact serialization and environment setup for business applications. *(Note: The Streamlit app is currently in development. See Section 9).*
 
 ## 2. External Validation and Leaderboard
 
@@ -45,7 +45,7 @@ On the winning model family (LightGBM), we ran `RandomizedSearchCV` (12 combinat
 | Model | AUC | PR-AUC | Brier Score | Decision |
 | :--- | :--- | :--- | :--- | :--- |
 | LightGBM Baseline | 0.8645 | 0.3988 | 0.0491 | Rejected |
-| **Tuned LightGBM** | **0.8661** | **0.4045** | **0.0488** | **Selected** |
+| **Tuned LightGBM** | **0.8661** | **0.4059** | **0.0488** | **Selected** |
 
 **Calibration note:** Despite tuning, the final model did not need post-hoc calibration (Platt/Isotonic). Its `Expected Calibration Error (ECE)` was **0.0010**, showing that predicted probabilities are well-calibrated and suitable for Expected Loss calculation.
 
@@ -81,14 +81,36 @@ The model explains why a specific applicant was approved or declined, showing ea
   <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/shap_waterfall_3.png" alt="SHAP Waterfall" width="800">
 </p>
 
-## 6. Repository Structure
+
+## 6. Policy Simulator (Power BI)
+
+The model does not make the final decision: it produces the frontier. The executive chooses the operating point. This Power BI dashboard lets risk leadership pick a policy and see the financial impact in real time.
+
+**Two selectable policies:**
+- **A — Maximize volume:** maximize approval rate subject to `bad_rate ≤ X`.
+- **B — Maximize quality:** minimize bad rate subject to `approval ≥ Y`.
+
+**What the simulator recomputes live:** threshold, approval rate, bad rate, Expected Loss, and estimated profit, as a function of net revenue (`R`) and exposure per loan (`EAD`).
+
+**Two visual references:**
+- The **policy frontier** (approval vs bad rate) with the selected operating point highlighted.
+- The **profit curve** across all thresholds, with the optimum marked.
+
+The dashboard is powered by `models/policy_curve.csv`, exported by the notebook. It contains ~500 candidate thresholds, so any point on the curve is reachable by moving the sliders. Because `el_rate` is stored as a fraction of `EAD`, moving the `EAD` slider rescales all dollar figures consistently.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/powerbi_simulator.png" alt="Power BI Policy Simulator" width="900">
+</p>
+
+## 7. Repository Structure
 
 ```text
 credit-scoring-project/
 │
 ├── assets/                # Images and charts for the README
 │   ├── shap_summary.png
-│   └── shap_waterfall.png
+│   ├── shap_waterfall.png
+│   └── powerbi_simulator.png          
 │
 ├── data/                  # (Entire folder is gitignored)
 │   ├── raw/               # Raw datasets downloaded from Kaggle
@@ -114,6 +136,9 @@ credit-scoring-project/
 ├── app/                   # Streamlit application (In development)
 │   └── app.py
 │
+├── powerbi/               # Policy simulator dashboard   
+│   └── credit_scoring_simulator.pbix
+│
 ├── models/                # Model artifacts
 │   ├── model.pkl          # Serialized pipeline (gitignored due to size)
 │   ├── explainer.pkl      # SHAP TreeExplainer (gitignored due to size)
@@ -129,7 +154,7 @@ credit-scoring-project/
 └── README.md
 ```
 
-## 7. How to Run the Project Locally
+## 8. How to Run the Project Locally
 
 ### 1. Install dependencies:
 ```bash
@@ -138,7 +163,7 @@ pip install -r requirements.txt
 
 ### 2. Install the project in editable mode (so Python recognizes the `src/` module):
 ```bash
-pip install -e 
+pip install -e .
 ```
 
 ### 3. Open the MLflow UI (experiment history):
@@ -151,9 +176,12 @@ mlflow ui
 ```bash
 python -m src.predict
 ```
-## 8. Roadmap (Next Steps)
+### 5. Open the Power BI policy simulator:
+
+Open `powerbi/credit_scoring_simulator.pbix` in Power BI Desktop. If prompted, refresh the data source and point it to `models/policy_curve.csv`. The dashboard reads `el_rate` only; `el_per_loan` and `total_el` are ignored because they assume a fixed EAD.
+
+## 9. Roadmap (Next Steps)
 
 This project is a work in progress. The following features are currently under development:
 
 - 🚧 **Web Application (Streamlit):** Interactive interface for risk analysts to enter applicant details, get their probability of default, and view the explanatory SHAP chart in real time.
-- 🚧 **Policy Simulator (Power BI)**: Interactive dashboard powered by `policy_curve.csv` so risk leadership can adjust risk appetite (e.g., `bad_rate <= 3%`) and see the immediate impact on approval rate and Expected Loss.
