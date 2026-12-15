@@ -1,0 +1,36 @@
+{
+  "model_name": "lgbm_tuned",
+  "created_at": "2026-12-15T10:29:34",
+  "target_horizon": "2y",
+  "calibration": "none (ECE=0.0010, Brier=0.0488)",
+  "threshold_reference": 0.40730260521042083,
+  "business_params": {
+    "LGD": 0.6,
+    "EAD": 10000,
+    "restriction": "bad_rate_approved <= 0.05"
+  },
+  "metrics_at_reference": {
+    "approval_rate": 0.9660797738651591,
+    "bad_rate_approved": 0.04993409748052253,
+    "mean_pd_approved": 0.050097354821451,
+    "el_rate": 0.0300584128928706,
+    "el_per_loan_usd": 300.584128928706,
+    "el_total_usd": 43557946.70718771,
+    "r_breakeven": 0.0300584128928706
+  },
+  "artifacts": {
+    "policy_curve": "policy_curve.csv",
+    "model": "model.pkl",
+    "explainer": "explainer.pkl",
+    "feature_list": "feature_list.pkl"
+  },
+  "model_version": "1.0.0",
+  "updated_at": "2026-12-15T10:30:12",
+  "cv_metrics": {
+    "auc": 0.8661,
+    "pr_auc": 0.4059,
+    "gini": 0.7322,
+    "ks": 0.5778,
+    "brier": 0.0488
+  }
+}
