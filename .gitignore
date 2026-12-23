@@ -5,11 +5,6 @@ data/
 mlruns/
 mlflow.db
 
-# models
-# metadata.json and policy_curve.csv are commited
-# ============================================
-models/*.pkl
-
 
 # Python
 __pycache__/
