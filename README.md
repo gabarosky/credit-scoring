@@ -9,7 +9,7 @@ The goal of this project is to build a decision engine that not only predicts ri
 The project addresses the problem across three pillars:
 1. **Origination policy:** Expected Loss simulation (`EL = PD × LGD × EAD`) and approval threshold definition.
 2. **Explainability and auditing:** Analyzing model decisions with SHAP.
-3. **Deployment (MLOps):** Artifact serialization and environment setup for business applications. *(Note: The Streamlit app is currently in development. See Section 9).*
+3. **Deployment (MLOps):** Artifact serialization, environment setup, and an interactive **Credit Scoring Analyst Console** in Streamlit. Live demo: [https://credit-scoringapp.streamlit.app/](https://credit-scoringapp.streamlit.app/).
 
 ## 2. External Validation and Leaderboard
 
@@ -36,7 +36,6 @@ Three model families were evaluated using their default settings (no manual tuni
 | Random Forest | 0.8607 | 0.3963 | 0.0493 |
 | **LightGBM Baseline** | **0.8645** | **0.3988** | **0.0491** |
 
-
 **Decision:** LightGBM was the top-performing model family, outperforming the regulatory baseline (Logistic Regression) in discrimination (+0.011 AUC, +0.017 PR-AUC). Resampling and weighting techniques (SMOTE and `scale_pos_weight`) were dropped because they severely degraded Brier Score (calibration) without meaningful gains in PR-AUC.
 
 ### 3.2. Tuning and Final Model
@@ -52,14 +51,14 @@ On the winning model family (LightGBM), we ran `RandomizedSearchCV` (12 combinat
 ## 4. Business Logic: Expected Loss
 
 The approval cutoff was set using the prudential Basel formula: `EL = PD × LGD × EAD`.
--   **LGD:** Assumed at 60%.
--   **EAD:** Reported as a percentage of the loan amount.
--   **Selected policy:** Maximize approval volume subject to `bad_rate <= 5.0%`.
+- **LGD:** Assumed at 60%.
+- **EAD:** Reported as a percentage of the loan amount.
+- **Selected policy:** Maximize approval volume subject to `bad_rate <= 5.0%`.
 
 **Final threshold:** `0.4073`.
--   **Approval rate:** 96.61%.
--   **Portfolio bad rate:** 4.99%.
--   **EL rate (break-even):** 3.01% of the loaned amount.
+- **Approval rate:** 96.61%.
+- **Portfolio bad rate:** 4.99%.
+- **EL rate (break-even):** 3.01% of the loaned amount.
 
 *(The notebook exports `policy_curve.csv`, allowing simulation of alternative risk appetites).*
 
@@ -81,14 +80,13 @@ The model explains why a specific applicant was approved or declined, showing ea
   <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/shap_waterfall_3.png" alt="SHAP Waterfall" width="800">
 </p>
 
-
 ## 6. Policy Simulator (Power BI)
 
 The model does not make the final decision: it produces the frontier. The executive chooses the operating point. This Power BI dashboard lets risk leadership pick a policy and see the financial impact in real time.
 
 **Two selectable policies:**
-- **A — Maximize volume:** maximize approval rate subject to `bad_rate ≤ X`.
-- **B — Maximize quality:** minimize bad rate subject to `approval ≥ Y`.
+- **A — Maximize volume:** maximize approval rate subject to `bad_rate <= X`.
+- **B — Maximize quality:** minimize bad rate subject to `approval >= Y`.
 
 **What the simulator recomputes live:** threshold, approval rate, bad rate, Expected Loss, and estimated profit, as a function of net revenue (`R`) and exposure per loan (`EAD`).
 
@@ -110,7 +108,7 @@ credit-scoring-project/
 ├── assets/                # Images and charts for the README
 │   ├── shap_summary.png
 │   ├── shap_waterfall.png
-│   └── powerbi_simulator.png          
+│   └── powerbi_simulator.png
 │
 ├── data/                  # (Entire folder is gitignored)
 │   ├── raw/               # Raw datasets downloaded from Kaggle
@@ -133,16 +131,16 @@ credit-scoring-project/
 │   ├── train.py           # Training, pipelines, and MLflow tracking
 │   └── predict.py         # Batch inference (submission generation)
 │
-├── app/                   # Streamlit application (In development)
+├── app/                   # Streamlit application (Credit Scoring Analyst Console)
 │   └── app.py
 │
-├── powerbi/               # Policy simulator dashboard   
+├── powerbi/               # Policy simulator dashboard
 │   └── credit_scoring_simulator.pbix
 │
-├── models/                # Model artifacts 
+├── models/                # Model artifacts
 │   ├── model.pkl          # Serialized pipeline
-│   ├── explainer.pkl      # SHAP TreeExplainer 
-│   ├── feature_list.pkl   # List of the 11 final features 
+│   ├── explainer.pkl      # SHAP TreeExplainer
+│   ├── feature_list.pkl   # List of the 11 final features
 │   ├── metadata.json      # Configuration, metrics, and threshold
 │   └── policy_curve.csv   # Trade-off curve for business simulation
 │
@@ -166,22 +164,26 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-### 3. Open the MLflow UI (experiment history):
+### 3. Launch the Streamlit Analyst Console:
+```bash
+streamlit run app/app.py
+```
+Live demo: [https://credit-scoringapp.streamlit.app/](https://credit-scoringapp.streamlit.app/)
 
+### 4. Open the MLflow UI (experiment history):
 ```bash
 mlflow ui
 ```
-### 4. Generate batch predictions (e.g., for Kaggle):
 
+### 5. Generate batch predictions (e.g., for Kaggle):
 ```bash
 python -m src.predict
 ```
-### 5. Open the Power BI policy simulator:
 
+### 6. Open the Power BI policy simulator:
 Open `powerbi/credit_scoring_simulator.pbix` in Power BI Desktop. If prompted, refresh the data source and point it to `models/policy_curve.csv`. The dashboard reads `el_rate` only; `el_per_loan` and `total_el` are ignored because they assume a fixed EAD.
 
 ## 9. Roadmap (Next Steps)
 
-This project is a work in progress. The following features are currently under development:
-
-- 🚧 **Web Application (Streamlit):** Interactive interface for risk analysts to enter applicant details, get their probability of default, and view the explanatory SHAP chart in real time.
+- **Done — Web Application (Streamlit):** Interactive Credit Scoring Analyst Console with preset applicant loading, explicit scoring trigger, PD/policy evaluation, and SHAP waterfall explanations ([https://credit-scoringapp.streamlit.app/](https://credit-scoringapp.streamlit.app/)).
+- **In progress — Live Deployment & Monitoring:** Verify the deployed console end-to-end and track drift/latency in production.
