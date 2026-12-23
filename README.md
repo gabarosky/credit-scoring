@@ -139,10 +139,10 @@ credit-scoring-project/
 ├── powerbi/               # Policy simulator dashboard   
 │   └── credit_scoring_simulator.pbix
 │
-├── models/                # Model artifacts
-│   ├── model.pkl          # Serialized pipeline (gitignored due to size)
-│   ├── explainer.pkl      # SHAP TreeExplainer (gitignored due to size)
-│   ├── feature_list.pkl   # List of the 11 final features (gitignored due to size)
+├── models/                # Model artifacts 
+│   ├── model.pkl          # Serialized pipeline
+│   ├── explainer.pkl      # SHAP TreeExplainer 
+│   ├── feature_list.pkl   # List of the 11 final features 
 │   ├── metadata.json      # Configuration, metrics, and threshold
 │   └── policy_curve.csv   # Trade-off curve for business simulation
 │
