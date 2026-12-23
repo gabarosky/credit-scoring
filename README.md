@@ -42,10 +42,10 @@ Three model families were evaluated using their default settings (no manual tuni
 ### 3.2. Tuning and Final Model
 On the winning model family (LightGBM), we ran `RandomizedSearchCV` (12 combinations, 5-fold CV) directly optimizing PR-AUC. Optimal hyperparameters included `learning_rate=0.01`, `n_estimators=500`, and L2 regularization (`reg_lambda=1.0`).
 
-| Model | AUC | PR-AUC | Brier Score | Decision |
-| :--- | :--- | :--- | :--- | :--- |
-| LightGBM Baseline | 0.8645 | 0.3988 | 0.0491 | Rejected |
-| **Tuned LightGBM** | **0.8661** | **0.4059** | **0.0488** | **Selected** |
+| Model | AUC | Gini | PR-AUC | Brier Score | Decision |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| LightGBM Baseline | 0.8645 | 0.7290 | 0.3988 | 0.0491 | Rejected |
+| **Tuned LightGBM** | **0.8661** | **0.7322** | **0.4059** | **0.0488** | **Selected** |
 
 **Calibration note:** Despite tuning, the final model did not need post-hoc calibration (Platt/Isotonic). Its `Expected Calibration Error (ECE)` was **0.0010**, showing that predicted probabilities are well-calibrated and suitable for Expected Loss calculation.
 
