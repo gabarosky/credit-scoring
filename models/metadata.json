@@ -1,6 +1,6 @@
 {
   "model_name": "lgbm_tuned",
-  "created_at": "2026-12-15T10:29:34",
+  "created_at": "2026-12-23T09:29:46",
   "target_horizon": "2y",
   "calibration": "none (ECE=0.0010, Brier=0.0488)",
   "threshold_reference": 0.40730260521042083,
@@ -16,7 +16,7 @@
     "el_rate": 0.0300584128928706,
     "el_per_loan_usd": 300.584128928706,
     "el_total_usd": 43557946.70718771,
-    "r_breakeven": 0.0300584128928706
+    "r_breakeven": 0.03164367742888078
   },
   "artifacts": {
     "policy_curve": "policy_curve.csv",
@@ -25,7 +25,7 @@
     "feature_list": "feature_list.pkl"
   },
   "model_version": "1.0.0",
-  "updated_at": "2026-12-15T10:30:12",
+  "updated_at": "2026-12-23T09:30:22",
   "cv_metrics": {
     "auc": 0.8661,
     "pr_auc": 0.4059,

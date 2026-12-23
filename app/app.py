@@ -665,15 +665,16 @@ with tab_el:
     else:
         pd_current = st.session_state["last_pd"]
         el_rate_individual = pd_current * LGD
+        breakeven_individual = el_rate_individual / (1 - pd_current)
 
         st.markdown("##### Break-even comparison")
         c_ind, c_port, c_role = st.columns(3)
         c_ind.metric(
             "Individual break-even (R)",
-            f"{el_rate_individual:.2%}",
-            help="PD × LGD for this applicant. Minimum revenue R (as % of EAD) "
-            "required to break even on this loan.",
-        )
+            f"{breakeven_individual:.2%}",
+            help="PD × LGD / (1 − PD). Minimum net revenue R (as % of EAD), "
+            "earned only if the client pays, required to break even.",
+            )
         if R_BREAKEVEN_PORTFOLIO is not None:
             c_port.metric(
                 "Portfolio break-even (R)",
@@ -685,7 +686,7 @@ with tab_el:
                 icon = "🟢"
                 detail = (
                     f"This applicant is a **net contributor** to the cross-subsidy: "
-                    f"individual break-even (**{el_rate_individual:.2%}**) is below the "
+                    f"individual break-even (**{breakeven_individual:.2%}**) is below the "
                     f"portfolio's (**{R_BREAKEVEN_PORTFOLIO:.2%}**). Approving generates "
                     "above-average margin."
                 )
@@ -694,7 +695,7 @@ with tab_el:
                 icon = "🔴"
                 detail = (
                     f"This applicant is a **net recipient** of the cross-subsidy: "
-                    f"individual break-even (**{el_rate_individual:.2%}**) is at or above "
+                    f"individual break-even (**{breakeven_individual:.2%}**) is at or above "
                     f"the portfolio's (**{R_BREAKEVEN_PORTFOLIO:.2%}**). This loan requires "
                     "more revenue than average to break even, and is subsidized by the rest "
                     "of the portfolio."
@@ -730,7 +731,7 @@ with tab_el:
 
         el_individual_usd = el_rate_individual * EAD_val
         revenue_usd = R_val * EAD_val
-        profit_per_loan = (R_val - el_rate_individual) * EAD_val
+        profit_per_loan = (1 - pd_current) * revenue_usd - el_individual_usd
 
         c1, c2, c3 = st.columns(3)
         c1.metric("Expected Loss (USD)", f"${el_individual_usd:,.0f}")
@@ -740,23 +741,23 @@ with tab_el:
             st.caption("⚠️ Net loss at this R for this applicant.")
 
         st.markdown(
-            f"**Break-even R for this applicant:** `{el_rate_individual:.2%}` of EAD.  \n"
+            f"**Break-even R for this applicant:** `{breakeven_individual:.2%}` of EAD.  \n"
             f"At R = `{R_val:.1%}`, this loan is "
-            f"**{'profitable' if R_val > el_rate_individual else 'a net loss'}**."
+            f"**{'profitable' if profit_per_loan > 0 else 'a net loss'}** in expectation."
         )
 
         st.markdown("##### Profit curve vs R (fixed EAD)")
-        R_grid = np.linspace(0.05, 0.30, 100)
-        profit_grid = (R_grid - el_rate_individual) * EAD_val
+        R_grid = np.linspace(0, max(0.30, breakeven_individual * 1.2), 100)
+        profit_grid = ((1 - pd_current) * R_grid - el_rate_individual) * EAD_val
 
         fig2, ax = plt.subplots(figsize=(9, 4), dpi=100)
         ax.plot(R_grid * 100, profit_grid, color="#2E7D32", linewidth=2)
         ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
         ax.axvline(
-            el_rate_individual * 100,
+            breakeven_individual * 100,
             color="#7A1F1F",
             linestyle=":",
-            label=f"Break-even R = {el_rate_individual:.1%}",
+            label=f"Break-even R = {breakeven_individual:.2%}",
         )
         ax.axvline(
             R_val * 100,

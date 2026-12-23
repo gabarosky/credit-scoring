@@ -1,4 +1,5 @@
 # Deployable Credit Scoring: From Interpretability to Policy Simulation
+**[▶ Try the live app](https://credit-scoringapp.streamlit.app/)**: score an applicant, see the SHAP explanation and test whether the loan is profitable at a given revenue rate.
 
 ## 1. Business Problem
 
@@ -50,15 +51,18 @@ On the winning model family (LightGBM), we ran `RandomizedSearchCV` (12 combinat
 
 ## 4. Business Logic: Expected Loss
 
-The approval cutoff was set using the prudential Basel formula: `EL = PD × LGD × EAD`.
-- **LGD:** Assumed at 60%.
-- **EAD:** Reported as a percentage of the loan amount.
-- **Selected policy:** Maximize approval volume subject to `bad_rate <= 5.0%`.
+The approval cutoff was selected by maximizing the approval rate subject to an approved bad rate of at most 5%. The resulting policy was then assessed using Expected Loss (`EL = PD × LGD × EAD`) and break-even analysis.
 
-**Final threshold:** `0.4073`.
-- **Approval rate:** 96.61%.
-- **Portfolio bad rate:** 4.99%.
-- **EL rate (break-even):** 3.01% of the loaned amount.
+* LGD: assumed at 60%.
+* EAD: assumed constant at USD 10,000 per loan.
+* Selected policy: maximize approval subject to `bad_rate_approved <= 5%`.
+
+Final threshold: `0.4073`.
+
+* Approval rate: 96.61%.
+* Approved bad rate: 4.99%.
+* EL rate: 3.01% of EAD.
+* Portfolio break-even R: 3.16% of EAD, assuming revenue is earned only on non-defaulted loans.
 
 *(The notebook exports `policy_curve.csv`, allowing simulation of alternative risk appetites).*
 
@@ -80,7 +84,28 @@ The model explains why a specific applicant was approved or declined, showing ea
   <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/shap_waterfall_3.png" alt="SHAP Waterfall" width="800">
 </p>
 
-## 6. Policy Simulator (Power BI)
+## 6. Credit Scoring Analyst Console (Streamlit)
+
+An interactive underwriting decision-support prototype that turns the model output into an applicant-level analysis.
+
+**[Live demo](https://credit-scoringapp.streamlit.app/)**
+
+**Score an applicant**
+- Load a preset applicant profile and run the model on demand.
+- Get the probability of default (PD) and its evaluation against the policy threshold.
+- See which features drive the prediction through a SHAP waterfall plot.
+
+**Analyze Expected Loss and pricing**
+- Compare the applicant's break-even revenue rate with the portfolio's.
+- Identify whether the applicant is a net contributor or recipient in the cross-subsidy.
+- Run what-if scenarios on net revenue (`R`) and exposure (`EAD`).
+- View expected profit per loan and its curve against `R`.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/streamlit_app.png" alt="Credit Scoring Analyst Console" width="900">
+</p>
+
+## 7. Policy Simulator (Power BI)
 
 The model does not make the final decision: it produces the frontier. The executive chooses the operating point. This Power BI dashboard lets risk leadership pick a policy and see the financial impact in real time.
 
@@ -100,7 +125,7 @@ The dashboard is powered by `models/policy_curve.csv`, exported by the notebook.
   <img src="https://raw.githubusercontent.com/gabarosky/credit-scoring/main/assets/powerbi_simulator.png" alt="Power BI Policy Simulator" width="900">
 </p>
 
-## 7. Repository Structure
+## 8. Repository Structure
 
 ```text
 credit-scoring-project/
@@ -152,7 +177,7 @@ credit-scoring-project/
 └── README.md
 ```
 
-## 8. How to Run the Project Locally
+## 9. How to Run the Project Locally
 
 ### 1. Install dependencies:
 ```bash
@@ -183,7 +208,3 @@ python -m src.predict
 ### 6. Open the Power BI policy simulator:
 Open `powerbi/credit_scoring_simulator.pbix` in Power BI Desktop. If prompted, refresh the data source and point it to `models/policy_curve.csv`. The dashboard reads `el_rate` only; `el_per_loan` and `total_el` are ignored because they assume a fixed EAD.
 
-## 9. Roadmap (Next Steps)
-
-- **Done — Web Application (Streamlit):** Interactive Credit Scoring Analyst Console with preset applicant loading, explicit scoring trigger, PD/policy evaluation, and SHAP waterfall explanations ([https://credit-scoringapp.streamlit.app/](https://credit-scoringapp.streamlit.app/)).
-- **In progress — Live Deployment & Monitoring:** Verify the deployed console end-to-end and track drift/latency in production.
